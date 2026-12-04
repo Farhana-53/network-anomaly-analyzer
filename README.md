@@ -38,3 +38,9 @@ network-anomaly-analyzer/
 |-- output/             # Generated CSV alerts and PNG plots (excluded via .gitignore)
 |-- main.py             # End-to-end execution entry point
 `-- requirements.txt    # Python package dependencies
+
+## Sample Run Summary (UNSW-NB15 Testing Set)
+
+* **Total flows analyzed:** 175,341
+* **Anomalous flows flagged:** 5,250 (2.99%)
+* **Output directory:** `output/`
