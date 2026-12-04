@@ -1,30 +1,30 @@
 # Network & Traffic Anomaly Analyzer
 
-A modular Python pipeline built on the **UNSW-NB15** dataset to analyze network traffic flows and detect potential anomalies, including high-rate traffic bursts, unusually high byte volume transfers, and rare network services.
+A modular Python pipeline built on the **UNSW-NB15** dataset to analyze network traffic flows and detect anomalous patterns, including high-rate traffic bursts, high byte volume transfers, and unusual network services.
 
 ## Project Objective
 
-Modern network traffic contains large volumes of benign background flows alongside occasional irregular or suspicious patterns. This project provides a clean, reproducible workflow to load network flow records, normalize fields, apply rule-based/statistical anomaly checks, export flagged records, and generate visual summaries.
+Modern network traffic contains large volumes of benign background flows alongside irregular or suspicious activity. This project provides a reproducible workflow to load and normalize UNSW-NB15 flow records, detect statistical and frequency-based anomalies, export flagged alerts, and generate visual summaries.
 
 ## Pipeline Architecture
 
-The project separates responsibilities across modular scripts coordinated by `main.py`:
+The pipeline divides processing across focused modules coordinated by `main.py`:
 
-* **`main.py`** — Orchestrates the end-to-end workflow: loads and prepares data, runs anomaly detection, saves alert tables, and generates charts.
-* **`src/loader.py`** — Handles dataset loading from `data/`, data cleaning, missing/invalid value handling, and normalization/preparation for analysis.
-* **`src/detector.py`** — Evaluates network flows against anomaly rules and marks suspicious traffic records along with the reason(s) each record was flagged.
-* **`src/visualizer.py`** — Produces summary visualizations and exports flagged records to `output/anomaly_alerts.csv`.
-* **`requirements.txt`** — Lists required Python packages for reproducing the environment.
+* **`main.py`** — Runs the end-to-end workflow across loading, anomaly detection, alert export, and visualization.
+* **`src/loader.py`** — Loads dataset files from `data/`, cleans records, and prepares features for analysis.
+* **`src/detector.py`** — Applies anomaly rules to traffic flows and assigns `anomaly_reasons`, `anomaly_count`, and `is_anomaly` flags.
+* **`src/visualizer.py`** — Generates summary charts and exports flagged anomalies to `output/anomaly_alerts.csv`.
+* **`requirements.txt`** — Lists the Python dependencies required to run the project.
 
 ## Anomaly Detection Logic
 
-The analyzer flags records that exhibit unusual network behavior across key traffic dimensions:
+`detect_anomalies()` in `src/detector.py` evaluates each flow across three checks:
 
-* **High-Rate Traffic Bursts:** Identifies flows with unusually high packet/traffic rates (such as extreme upper-percentile traffic rates) that may indicate scanning, flooding, or bursty transfers.
-* **High Byte Volume Flows:** Flags connections transferring disproportionately large byte volumes compared to typical traffic.
-* **Rare Network Services:** Highlights traffic involving uncommon or low-frequency service labels that appear rarely across the dataset.
+* **High-Rate Traffic Bursts (`HIGH_TRAFFIC_BURST`):** Flags flows with `rate` greater than or equal to the 99th percentile (`quantile(0.99)`).
+* **High Byte Volume Flows (`HIGH_BYTE_VOLUME`):** Flags flows where combined transferred bytes (`sbytes + dbytes`) are greater than or equal to the 99th percentile (`quantile(0.99)`).
+* **Rare Network Services (`UNUSUAL_SERVICE`):** Flags flows using `service` values occurring in less than 0.5% (`< 0.005`) of records, excluding `"-"` and `"unknown"`.
 
-*(Note: Review `src/detector.py` and update exact percentile cutoffs, service frequency thresholds, or feature names here so the documentation matches your implementation.)*
+Records that do not trigger any condition are labeled `"NORMAL"` in `anomaly_reasons` with `is_anomaly` set to `False`.
 
 ## Folder Structure
 
