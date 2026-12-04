@@ -22,7 +22,7 @@ The pipeline divides processing across focused modules coordinated by `main.py`:
 
 * **High-Rate Traffic Bursts (`HIGH_TRAFFIC_BURST`):** Flags flows with `rate` greater than or equal to the 99th percentile (`quantile(0.99)`).
 * **High Byte Volume Flows (`HIGH_BYTE_VOLUME`):** Flags flows where combined transferred bytes (`sbytes + dbytes`) are greater than or equal to the 99th percentile (`quantile(0.99)`).
-* **Rare Network Services (`UNUSUAL_SERVICE`):** Flags flows using `service` values occurring in less than 0.5% (`< 0.005`) of records, excluding `"-"` and `"unknown"`.
+* **Rare Network Services (`UNUSUAL_SERVICE`):** Flags flows using `service` values occurring in less than 0.5% (`0.005`) of records, excluding `"-"` and `"unknown"`.
 
 Records that do not trigger any condition are labeled `"NORMAL"` in `anomaly_reasons` with `is_anomaly` set to `False`.
 
@@ -38,9 +38,3 @@ network-anomaly-analyzer/
 |-- output/             # Generated CSV alerts and PNG plots (excluded via .gitignore)
 |-- main.py             # End-to-end execution entry point
 `-- requirements.txt    # Python package dependencies
-
-## Sample Run Summary (UNSW-NB15 Testing Set)
-
-* **Total flows analyzed:** 175,341
-* **Anomalous flows flagged:** 5,250 (2.99%)
-* **Output directory:** `output/`
